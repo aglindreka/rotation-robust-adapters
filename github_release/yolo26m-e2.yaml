@@ -1,0 +1,48 @@
+# YOLO26m neck and head on a C8 rotation-equivariant backbone (e2cnn), used by
+# train_steerable.py. Needs `import e2_yolo` before YOLO(...): it registers the E2*
+# modules and patches parse_model.
+#
+# Backbone numbers are total channels of the regular representation of C8
+# (fields = channels / 8, before width_multiple). E2GroupPool outputs c1 / 8 channels;
+# its declared c2 is replaced by that value when the model is built (e2_yolo.register).
+
+nc: 1  # NOMAD, single class (person)
+width_multiple: 1.6    
+
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, E2Stem,      [128, 3, 2]]    # 0   P1/2    16 fields
+  - [-1, 1, E2Conv,      [256, 3, 2]]    # 1   P2/4    32 fields
+  - [-1, 1, E2Block,     [256]]          # 2
+  - [-1, 1, E2Conv,      [512, 3, 2]]    # 3   P3/8    64 fields
+  - [-1, 2, E2Block,     [512]]          # 4   -> P3 source
+  - [-1, 1, E2Conv,      [1024, 3, 2]]   # 5   P4/16  128 fields
+  - [-1, 2, E2Block,     [1024]]         # 6   -> P4 source
+  - [-1, 1, E2Conv,      [1024, 3, 2]]   # 7   P5/32  128 fields
+  - [-1, 1, E2Block,     [1024]]         # 8   -> P5 source
+  - [4, 1, E2GroupPool,  [64]]           # 9    512/8 =  64, invariant
+  - [6, 1, E2GroupPool,  [128]]          # 10  1024/8 = 128, invariant
+  - [8, 1, E2GroupPool,  [128]]          # 11  1024/8 = 128, invariant
+  - [-1, 1, SPPF,        [128, 5]]       # 12  from 11
+ 
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 13
+  - [[-1, 10], 1, Concat, [1]]                   # 14  128 + 128 = 256
+  - [-1, 2, C2f, [128]]                          # 15  P4
+ 
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 16
+  - [[-1, 9], 1, Concat, [1]]                    # 17  128 +  64 = 192
+  - [-1, 2, C2f, [64]]                           # 18  P3 -- the 90 m case
+ 
+  - [-1, 1, Conv, [64, 3, 2]]                    # 19
+  - [[-1, 15], 1, Concat, [1]]                   # 20   64 + 128 = 192
+  - [-1, 2, C2f, [128]]                          # 21  P4
+ 
+  - [-1, 1, Conv, [128, 3, 2]]                   # 22
+  - [[-1, 12], 1, Concat, [1]]                   # 23  128 + 128 = 256
+  - [-1, 2, C2f, [128]]                          # 24  P5
+ 
+  - [[18, 21, 24], 1, Detect, [nc]]              # 25
+ 
+
