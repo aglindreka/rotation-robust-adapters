@@ -1,0 +1,7 @@
+
+path: data
+train: new_train_05.txt
+val: new_val_05.txt
+nc: 1
+names:
+  0: person
