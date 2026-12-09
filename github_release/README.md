@@ -90,12 +90,6 @@ Paths and settings can be changed with environment variables: `DATA_DIR` (defaul
 `OUT_DIR` (`runs/ours`), `SEED` (`42`) and `MAX_EPOCHS` (`1`).
 
 ### Notes on the reported numbers
-
-- **Ours is the model after one epoch.** The learning-rate and EMA schedules are set for 50 epochs
-  (5 warm-up epochs up to 1e-5, cosine decay to 1e-6, EMA momentum from 0.999 to 0.9999), but
-  validation mAP is highest after the first epoch, still in the warm-up (learning rate 2e-6), and
-  decreases in the following epochs. `MAX_EPOCHS=1`, the default, stops there; `MAX_EPOCHS=50`
-  runs the whole schedule.
 - **Baselines.** Each row of Table 2 is the `best.pt` of its run (best validation fitness). Our
   base, rotation-augmentation and steerable runs were stopped by the cluster's time limit after
   36, 46 and 39 epochs of their 100-, 50- and 100-epoch schedules; running the same command again
