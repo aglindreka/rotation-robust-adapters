@@ -89,13 +89,6 @@ Paths and settings can be changed with environment variables: `DATA_DIR` (defaul
 `DATA_YAML` (`data/nomad_1class.yaml`), `BASE_CKPT` (the base detector of step 1),
 `OUT_DIR` (`runs/ours`), `SEED` (`42`) and `MAX_EPOCHS` (`1`).
 
-### Notes on the reported numbers
-
-
-- **Baselines.** Each row of Table 2 is the `best.pt` of its run (best validation fitness). Our
-  base, rotation-augmentation and steerable runs were stopped by the cluster's time limit after
-  36, 46 and 39 epochs of their 100-, 50- and 100-epoch schedules; running the same command again
-  resumes a stopped run.
 
 ## Citation
 
